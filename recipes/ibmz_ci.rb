@@ -22,7 +22,6 @@ admin_users = secrets['admin_users']
 normal_users = secrets['normal_users']
 client_id = secrets['oauth']['ibmz_ci']['client_id']
 client_secret = secrets['oauth']['ibmz_ci']['client_secret']
-ibmz_ci = node['osl-jenkins']['ibmz_ci']
 
 osl_jenkins_install 'ibmz-ci.osuosl.org' do
   admin_address 'nobody@osuosl.org'
@@ -56,24 +55,12 @@ osl_jenkins_service 'ibmz-ci' do
   action [:enable, :start]
 end
 
-ibmz_ci_docker = search(
-  :node,
-  'roles:ibmz_ci_docker',
-  filter_result: {
-    'ipaddress' => ['ipaddress'],
-    'fqdn' => ['fqdn'],
-  }
-)
-
 osl_jenkins_config 'ibmz-ci' do
   sensitive true
   variables(
     admin_users: admin_users,
     client_id: client_id,
     client_secret: client_secret,
-    docker_hosts: ibmz_ci_docker,
-    docker_images: ibmz_ci['docker_images'],
-    docker_public_key: ibmz_ci['docker_public_key'],
     normal_users: normal_users
   )
   notifies :restart, 'osl_jenkins_service[ibmz-ci]', :delayed
