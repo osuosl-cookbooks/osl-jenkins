@@ -34,18 +34,6 @@ describe 'osl-jenkins::ibmz_ci' do
           cert: 'cert',
           chain: 'chain'
         )
-        stub_search('node', 'roles:ibmz_ci_docker').and_return(
-          [
-            {
-              ipaddress: '192.168.0.1',
-              fqdn: 's390x-docker1.example.org',
-            },
-            {
-              ipaddress: '192.168.0.2',
-              fqdn: 's390x-docker2.example.org',
-            },
-          ]
-        )
       end
       it 'converges successfully' do
         expect { chef_run }.to_not raise_error
@@ -88,26 +76,6 @@ describe 'osl-jenkins::ibmz_ci' do
             admin_users: %w(testadmin),
             client_id: '123456789',
             client_secret: '0987654321',
-            docker_hosts: [
-              {
-                'fqdn' => 's390x-docker1.example.org',
-                'ipaddress' => '192.168.0.1',
-              },
-              {
-                'fqdn' => 's390x-docker2.example.org',
-                'ipaddress' => '192.168.0.2',
-              },
-            ],
-            docker_images: %w(
-              osuosl/ubuntu-s390x:16.04
-              osuosl/ubuntu-s390x:18.04
-              osuosl/debian-s390x:9
-              osuosl/debian-s390x:buster
-              osuosl/debian-s390x:unstable
-              osuosl/fedora-s390x:28
-              osuosl/fedora-s390x:29
-            ),
-            docker_public_key: '',
             normal_users: %w(testuser),
           }
         )
@@ -115,6 +83,17 @@ describe 'osl-jenkins::ibmz_ci' do
       it do
         expect(chef_run.osl_jenkins_config('ibmz-ci')).to \
           notify('osl_jenkins_service[ibmz-ci]').to(:restart).delayed
+      end
+      context 'rendered config' do
+        cached(:chef_run) do
+          ChefSpec::SoloRunner.new(p.dup.merge(step_into: %w(osl_jenkins_config))).converge(described_recipe)
+        end
+        it do
+          expect(chef_run).to render_file('/var/lib/jenkins/casc_configs/ibmz-ci.yml').with_content(/^unclassified:$/)
+        end
+        it 'defines no docker cloud' do
+          expect(chef_run).to_not render_file('/var/lib/jenkins/casc_configs/ibmz-ci.yml').with_content(/clouds:/)
+        end
       end
       %w(
         ace-editor
