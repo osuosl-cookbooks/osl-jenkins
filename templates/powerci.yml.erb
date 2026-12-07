@@ -75,8 +75,8 @@ jenkins:
       <% end -%>
 <% unless @docker_hosts.empty? -%>
   clouds:
-  - docker:
     <% @docker_hosts.sort_by { |server| server['fqdn'] }.each do |host| -%>
+  - docker:
       containerCap: 400
       dockerApi:
         connectTimeout: 5
