@@ -78,6 +78,7 @@ jenkins:
           - "View/Delete"
           - "View/Read"
       <% end -%>
+<% unless @docker_hosts.empty? -%>
   clouds:
   - docker:
     <% @docker_hosts.sort_by { |server| server['fqdn'] }.each do |host| -%>
@@ -111,6 +112,7 @@ jenkins:
         labelString: "docker-<%= image.tr('/:', '-') %>"
     <% end -%>
     <% end -%>
+<% end -%>
 unclassified:
   email-ext:
     mailAccount:

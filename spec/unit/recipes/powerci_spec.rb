@@ -112,6 +112,28 @@ describe 'osl-jenkins::powerci' do
         expect(chef_run.osl_jenkins_config('powerci')).to \
           notify('osl_jenkins_service[powerci]').to(:restart).delayed
       end
+      context 'with docker hosts' do
+        cached(:chef_run) do
+          ChefSpec::SoloRunner.new(p.dup.merge(step_into: %w(osl_jenkins_config))).converge(described_recipe)
+        end
+        it do
+          expect(chef_run).to render_file('/var/lib/jenkins/casc_configs/powerci.yml').with_content(/^  clouds:$/)
+        end
+      end
+      context 'no docker hosts' do
+        cached(:chef_run) do
+          ChefSpec::SoloRunner.new(p.dup.merge(step_into: %w(osl_jenkins_config))).converge(described_recipe)
+        end
+        before do
+          stub_search('node', 'roles:powerci_docker').and_return([])
+        end
+        it do
+          expect(chef_run).to render_file('/var/lib/jenkins/casc_configs/powerci.yml').with_content(/^unclassified:$/)
+        end
+        it do
+          expect(chef_run).to_not render_file('/var/lib/jenkins/casc_configs/powerci.yml').with_content(/clouds:/)
+        end
+      end
       %w(
         ace-editor
         bootstrap4-api
