@@ -4,6 +4,10 @@ osl-jenkins CHANGELOG
 This file is used to list changes made in each version of the
 osl-jenkins cookbook.
 
+3.9.1 (2026-12-07)
+------------------
+- Drop the ibmz-ci docker cloud and render one cloud per PowerCI host
+
 3.9.0 (2026-09-08)
 ------------------
 - Modernize the DNS zone jobs into pipelines
