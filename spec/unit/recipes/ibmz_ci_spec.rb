@@ -91,6 +91,15 @@ describe 'osl-jenkins::ibmz_ci' do
         it do
           expect(chef_run).to render_file('/var/lib/jenkins/casc_configs/ibmz-ci.yml').with_content(/^unclassified:$/)
         end
+        it 'gives normal users only Overall/Read globally' do
+          template = chef_run.template('/var/lib/jenkins/casc_configs/ibmz-ci.yml')
+          entries = YAML.safe_load(ChefSpec::Renderer.new(chef_run, template).content)['jenkins']['authorizationStrategy']['projectMatrix']['entries']
+          perms = entries.to_h { |e| [e['userOrGroup']['name'], e['userOrGroup']['permissions']] }
+          expect(perms['testuser']).to eq(%w(Overall/Read))
+          expect(perms['testadmin']).to include('Job/Configure', 'Credentials/Create', 'Job/Delete', 'Overall/Administer')
+          expect(perms['anonymous']).to eq(%w(Overall/Read))
+          expect(perms['authenticated']).to eq(%w(Overall/Read))
+        end
         it 'defines no docker cloud' do
           expect(chef_run).to_not render_file('/var/lib/jenkins/casc_configs/ibmz-ci.yml').with_content(/clouds:/)
         end
