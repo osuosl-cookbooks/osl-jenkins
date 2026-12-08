@@ -17,24 +17,12 @@ jenkins:
           name: "authenticated"
           permissions:
           - "Overall/Read"
-      # Normal Users
+      # Normal Users: Overall/Read only; job and read rights come from each job's or folder's own list
       <% @normal_users.each do |user| -%>
       - userOrGroup:
           name: "<%= user %>"
           permissions:
-          - "Credentials/Create"
-          - "Credentials/Delete"
-          - "Credentials/Update"
-          - "Credentials/View"
-          - "Job/Build"
-          - "Job/Cancel"
-          - "Job/Configure"
-          - "Job/Create"
-          - "Job/Delete"
-          - "Job/Discover"
-          - "Job/Read"
-          - "Job/ViewStatus"
-          - "Job/Workspace"
+          - "Overall/Read"
       <% end -%>
       # Admin Users
       <% @admin_users.each do |user| -%>
