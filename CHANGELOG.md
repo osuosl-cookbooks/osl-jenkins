@@ -4,6 +4,10 @@ osl-jenkins CHANGELOG
 This file is used to list changes made in each version of the
 osl-jenkins cookbook.
 
+3.10.0 (2026-12-08)
+-------------------
+- Narrow normal users' global rights on ibmz-ci and powerci
+
 3.9.1 (2026-12-07)
 ------------------
 - Drop the ibmz-ci docker cloud and render one cloud per PowerCI host
