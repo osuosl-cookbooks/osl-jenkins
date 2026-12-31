@@ -32,6 +32,11 @@ control 'controller' do
     end
   end
 
+  # TLS version, cipher, SNI and Host trail the httplog fields
+  describe file('/etc/haproxy/haproxy.cfg') do
+    its('content') { should include '%{+Q}r %sslv %sslc %[ssl_fc_sni] %[var(txn.host)]"' }
+  end
+
   describe http('http://127.0.0.1/') do
     its('status') { should eq 302 }
     its('headers.Location') { should match(%r{https://127.0.0.1/}) }

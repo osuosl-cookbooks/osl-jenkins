@@ -61,7 +61,11 @@ describe 'jenkins_test::controller' do
         is_expected.to create_haproxy_frontend('https').with(
           default_backend: 'jenkins',
           maxconn: '2000',
-          bind: '0.0.0.0:443 ssl crt /etc/pki/tls/certs/wildcard.pem'
+          bind: '0.0.0.0:443 ssl crt /etc/pki/tls/certs/wildcard.pem',
+          extra_options: {
+            'log-format' => '"%ci:%cp [%tr] %ft %b/%s %TR/%Tw/%Tc/%Tr/%Ta %ST %B %CC %CS %tsc %ac/%fc/%bc/%sc/%rc %sq/%bq %hr %hs %{+Q}r %sslv %sslc %[ssl_fc_sni] %[var(txn.host)]"',
+            'http-request' => 'set-var(txn.host) hdr(host)',
+          }
         )
       end
       it { expect(chef_run.haproxy_frontend('https')).to notify('haproxy_service[haproxy]').to(:restart) }

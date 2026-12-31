@@ -54,6 +54,11 @@ action :create do
     default_backend 'jenkins'
     maxconn 2000
     bind '0.0.0.0:443 ssl crt /etc/pki/tls/certs/wildcard.pem'
+    # httplog plus TLS version, cipher, SNI and Host, to find old clients
+    extra_options(
+      'log-format' => '"%ci:%cp [%tr] %ft %b/%s %TR/%Tw/%Tc/%Tr/%Ta %ST %B %CC %CS %tsc %ac/%fc/%bc/%sc/%rc %sq/%bq %hr %hs %{+Q}r %sslv %sslc %[ssl_fc_sni] %[var(txn.host)]"',
+      'http-request' => 'set-var(txn.host) hdr(host)'
+    )
     notifies :restart, 'haproxy_service[haproxy]'
   end
 
