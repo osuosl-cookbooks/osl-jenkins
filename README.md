@@ -61,6 +61,12 @@ Just include `osl-jenkins` in your node's `run_list`:
 }
 ```
 
+TLS logging
+-----------
+
+`osl_jenkins_install` puts haproxy in front of Jenkins. Its `https` frontend logs the `httplog` fields followed by the
+TLS version, cipher, SNI and Host header, to find clients still on old protocols.
+
 Contributing
 ------------
 
